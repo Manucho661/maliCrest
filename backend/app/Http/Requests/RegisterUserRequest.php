@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class RegisterUserRequest extends FormRequest
 {
@@ -24,7 +25,8 @@ class RegisterUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'first_name' => ['required', 'string', 'max:255'],
+            'surname' => ['required', 'string', 'max:255'],
 
             'email' => [
                 'required',
@@ -35,7 +37,6 @@ class RegisterUserRequest extends FormRequest
             ],
 
             'country_code' => [
-                'required',
                 'string',
                 'max:5',
             ],
@@ -53,19 +54,18 @@ class RegisterUserRequest extends FormRequest
                 'string',
                 'min:8',
                 'confirmed',
+                Password::min(8)
+                    ->mixedCase()
+                    ->numbers()
+                    ->symbols(),
             ],
 
-            'roles' => ['required', 'array', 'min:1'],
-
-            'roles.*' => [
+            'role' => [
                 'required',
-                'integer',
-                'distinct',
-                Rule::exists('roles', 'id')
+                'string',
+                Rule::exists('roles', 'name')
                     ->whereIn('name', [
-                        'landlord',
-                        'agent',
-                        'manager',
+                        'property_manager',
                         'tenant',
                         'service_provider',
                     ]),

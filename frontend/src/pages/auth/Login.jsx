@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import "../../assets/css/auth/Login.css";
-import "../../assets/css/Root.css";
 import api from "../../lib/api";
 import toast from "react-hot-toast";
 
@@ -33,7 +32,6 @@ export default function Login() {
     try {
       const response = await api.post("/login", formData);
       toast.success("Login successful!");
-      console.log("Login successful:", response.data);
       navigate("/admin"); // Redirect to the admin dashboard after successful login
     } catch (error) {
 
@@ -70,9 +68,6 @@ export default function Login() {
 
   return (
 
-
-
-    
       <div>
         {/* Left: form */}
         <form onSubmit={handleSubmit}>
@@ -162,11 +157,6 @@ export default function Login() {
           <Link to="/register" className="link-primary fw-semibold">Sign up</Link>
         </p>
       </div>
-
-      
-
-
-
 
   );
 }

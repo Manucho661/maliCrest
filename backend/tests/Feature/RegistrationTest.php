@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
+
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
@@ -28,19 +29,21 @@ class RegistrationTest extends TestCase
         ]);
 
         $response = $this->postJson('/api/register', [
-            'name' => 'Test User',
+            'first_name' => 'Test User',
+            'surname' => 'Test User surnme',
             'email' => 'test@example.com',
             'country_code' => "+254",
             'phone_number' => '712345678',
             'password' => 'SecurePass123!',
             'password_confirmation' => 'SecurePass123!',
-            'roles' => [$role->id],
+            'role' => $role->name,
         ]);
 
         $response->assertCreated();
 
         $this->assertDatabaseHas('users', [
-            'name' => 'Test User',
+            'first_name' => 'Test User',
+            'surname' => 'Test User surnme',
             'email' => 'test@example.com',
             'phone_number' => '712345678',
             'country_code' => "+254",
@@ -71,13 +74,14 @@ class RegistrationTest extends TestCase
         ]);
 
         $response = $this->postJson('/api/register', [
-            'name' => 'Another User',
+            'first_name' => 'Another User',
+            'surname' => 'Another User surnme',
             'email' => 'existing@example.com',
             'country_code' => "+254",
             'phone_number' => '712345678',
             'password' => 'SecurePass123!',
             'password_confirmation' => 'SecurePass123!',
-            'roles' => [$role->id],
+            'role' => $role->name,
         ]);
 
         $response->assertUnprocessable();
@@ -93,11 +97,121 @@ class RegistrationTest extends TestCase
         $response->assertUnprocessable();
 
         $response->assertJsonValidationErrors([
-            'name',
+            'first_name',
             'email',
             'password',
-            'roles',
+            'role',
         ]);
+    }
+
+    public function test_registration_fails_when_password_is_too_short(): void
+    {
+        $role = Role::firstOrCreate([
+            'name' => 'tenant',
+        ]);
+
+        $response = $this->postJson('/api/register', [
+            'first_name' => 'Test User',
+            'surname' => 'Test User Surname',
+            'email' => 'test@example.com',
+            'country_code' => "+254",
+            'phone_number' => '712345678',
+            'password' => 'Pas123!',
+            'password_confirmation' => 'Pas123!',
+            'role' => $role->name,
+        ]);
+
+        $response->assertUnprocessable();
+
+        $response->assertJsonValidationErrors(['password']);
+    }
+
+    public function test_registration_fails_when_password_lacks_uppercase_letter(): void
+    {
+        $role = Role::firstOrCreate([
+            'name' => 'tenant',
+        ]);
+
+        $response = $this->postJson('/api/register', [
+            'first_name' => 'Test User',
+            'surname' => 'Test User Surname',
+            'email' => 'test@example.com',
+            'country_code' => "+254",
+            'phone_number' => '712345678',
+            'password' => 'securepass123!',
+            'password_confirmation' => 'securepass123!',
+            'role' => $role->name,
+        ]);
+
+        $response->assertUnprocessable();
+
+        $response->assertJsonValidationErrors(['password']);
+    }
+
+    public function test_registration_fails_when_password_lacks_number(): void
+    {
+        $role = Role::firstOrCreate([
+            'name' => 'tenant',
+        ]);
+
+        $response = $this->postJson('/api/register', [
+            'first_name' => 'Test User',
+            'surname' => 'Test User Surname',
+            'email' => 'test@example.com',
+            'country_code' => "+254",
+            'phone_number' => '712345678',
+            'password' => 'SecurePassSecu!',
+            'password_confirmation' => 'SecurePassSecu!',
+            'role' => $role->name,
+        ]);
+
+        $response->assertUnprocessable();
+
+        $response->assertJsonValidationErrors(['password']);
+    }
+
+    public function test_registration_fails_when_password_lacks_lowercase_letter(): void
+    {
+        $role = Role::firstOrCreate([
+            'name' => 'tenant',
+        ]);
+
+        $response = $this->postJson('/api/register', [
+            'first_name' => 'Test User',
+            'surname' => 'Test User Surname',
+            'email' => 'test@example.com',
+            'country_code' => "+254",
+            'phone_number' => '712345678',
+            'password' => 'SECUREPASS123!',
+            'password_confirmation' => 'SECUREPASS123!',
+            'role' => $role->name,
+        ]);
+
+        $response->assertUnprocessable();
+
+        $response->assertJsonValidationErrors(['password']);
+    }
+
+    public function test_registration_fails_when_password_is_missing_symbol(): void
+    {
+        $role = Role::firstOrCreate([
+            'name' => 'tenant',
+        ]);
+
+        $response = $this->postJson('/api/register', [
+            'first_name' => 'Test User',
+            'surname' => 'Test User Surname',
+            'email' => 'test@example.com',
+            'country_code' => "+254",
+            'phone_number' => '712345678',
+            'password' => 'SecurePass123',
+            'password_confirmation' => 'SecurePass123',
+            'role' => $role->name,
+        ]);
+
+        $response->assertUnprocessable();
+
+        $response->assertJsonValidationErrors(['password']);
     }
 
     public function test_registration_rejects_password_confirmation_mismatch(): void
@@ -107,13 +221,14 @@ class RegistrationTest extends TestCase
         ]);
 
         $response = $this->postJson('/api/register', [
-            'name' => 'Test User',
+            'first_name' => 'Test User',
+            'surname' => 'Test User Surname',
             'email' => 'test@example.com',
             'country_code' => "+254",
             'phone_number' => '712345678',
             'password' => 'SecurePass123!',
             'password_confirmation' => 'DifferentPass123!',
-            'roles' => [$role->id],
+            'role' => $role->name,
         ]);
 
         $response->assertUnprocessable();
@@ -130,11 +245,12 @@ class RegistrationTest extends TestCase
     public function test_registration_rejects_nonexistent_role_ids(): void
     {
         $response = $this->postJson('/api/register', [
-            'name' => 'Test User',
+            'first_name' => 'Test User',
+            'surname' => 'Test User Surname',
             'email' => 'test@example.com',
             'password' => 'SecurePass123!',
             'password_confirmation' => 'SecurePass123!',
-            'roles' => [999999],
+            'role' => 'nonexistent',
         ]);
 
         $response->assertUnprocessable();
@@ -152,13 +268,14 @@ class RegistrationTest extends TestCase
         ]);
 
         $registrationData = [
-            'name' => 'Test User',
+            'first_name' => 'Test User',
+            'surname' => 'Test User Surname',
             'email' => 'test@example.com',
             'country_code' => "+254",
             'phone_number' => '712345678',
             'password' => 'SecurePass123!',
             'password_confirmation' => 'SecurePass123!',
-            'roles' => [$role->id],
+            'role' => $role->name,
         ];
 
         // The first five requests should pass the rate limiter.

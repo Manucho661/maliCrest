@@ -15,9 +15,7 @@ class RoleSeeder extends Seeder
     {
         $roles = [
             'admin',
-            'landlord',
-            'agent',
-            'manager',
+            'property_manager',
             'tenant',
             'service_provider',
         ];

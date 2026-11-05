@@ -20,7 +20,8 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'first_name',
+        'surname',
         'email',
         'password',
         'country_code',
@@ -54,5 +55,17 @@ class User extends Authenticatable
     public function roles()
     {
         return $this->belongsToMany(Role::class);
+    }
+
+    // Define the relationship with property_managers table
+    public function propertyManager()
+    {
+        return $this->hasOne(PropertyManager::class);
+    }
+
+    // Define the relationship with tenants table
+    public function tenant()
+    {
+        return $this->hasOne(Tenant::class);
     }
 }

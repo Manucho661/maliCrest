@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Role;
 
 class AuthenticationController extends Controller
 {
@@ -17,15 +18,38 @@ class AuthenticationController extends Controller
         $validated = $request->validated();
 
         $user = DB::transaction(function () use ($validated) {
+
+            // Create user
             $user = User::create([
-                'name' => $validated['name'],
+                'first_name' => $validated['first_name'],
                 'email' => $validated['email'],
-                'country_code' => $validated['country_code'],
+                'surname' => $validated['surname'],
+                'country_code' => $validated['country_code'] ?? '254',
                 'phone_number' => $validated['phone_number'],
                 'password' => Hash::make($validated['password']),
             ]);
 
-            $user->roles()->sync($validated['roles']);
+            // Get role
+            $role = Role::where('name', $validated['role'])->firstOrFail();
+
+            // Assign role
+            $user->roles()->attach($role->id);
+
+            // Create role-specific record
+            switch ($role->name) {
+
+                case 'property_manager':
+                    $user->propertyManager()->create([]);
+                    break;
+
+                case 'tenant':
+                    $user->tenant()->create([]);
+                    break;
+
+                case 'service_provider':
+                    // Implement when you create the service_providers table
+                    break;
+            }
 
             return $user;
         });
@@ -41,9 +65,10 @@ class AuthenticationController extends Controller
             'token' => $token,
             'user' => [
                 'id' => $user->id,
-                'name' => $user->name,
+                'first_name' => $user->first_name,
+                'surname' => $user->surname,
                 'email' => $user->email,
-                'roles' => $user->roles()->pluck('name'),
+                'role' => $validated['role'],
             ],
         ], 201);
     }
@@ -71,9 +96,10 @@ class AuthenticationController extends Controller
             'token' => $token,
             'user' => [
                 'id' => $user->id,
-                'name' => $user->name,
+                'first_name' => $user->first_name,
+                'surname' => $user->surname,
                 'email' => $user->email,
-                'roles' => $user->roles()->pluck('name'),
+                'role' => $user->roles()->pluck('name')->first(),
             ],
         ], 200);
     }

@@ -1,0 +1,271 @@
+
+/* ---------- Header ---------- */
+.mc-header {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(var(--bs-dark-rgb), 0.08);
+}
+
+.mc-brand {
+  font-weight: 700;
+  color: var(--bs-primary);
+  letter-spacing: -0.01em;
+}
+
+.mc-brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bs-primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.5rem;
+  font-size: 1rem;
+}
+
+.mc-header .nav-link {
+  color: var(--bs-dark);
+  font-weight: 500;
+}
+
+.mc-header .nav-link:hover,
+.mc-header .nav-link:focus-visible {
+  color: var(--bs-primary);
+}
+
+/* ---------- Hero ---------- */
+.mc-hero {
+  position: relative;
+  min-height: 88vh;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  background-color: var(--bs-dark);
+  background-image:
+    linear-gradient(100deg, rgba(var(--bs-dark-rgb), 0.92) 0%, rgba(15, 76, 117, 0.7) 55%, rgba(15, 76, 117, 0.35) 100%),
+    url("https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1920&q=80");
+  background-size: cover;
+  background-position: center;
+}
+
+.mc-hero h1 {
+  font-weight: 700;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+}
+
+.mc-hero .lead {
+  max-width: 52ch;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mc-pay-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.mc-pay-badge {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.875rem;
+}
+
+.mc-pay-badge i {
+  color: var(--bs-warning);
+  margin-right: 0.35rem;
+}
+
+/* Floating "live rent" card */
+.mc-hero-card {
+  background: #fff;
+  color: var(--bs-dark);
+  border-radius: 14px;
+  padding: 1.25rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  max-width: 340px;
+  margin-left: auto;
+}
+
+.mc-hero-card .mc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgba(var(--bs-dark-rgb), 0.08);
+  font-size: 0.9rem;
+}
+
+.mc-hero-card .mc-row:last-child {
+  border-bottom: 0;
+}
+
+.mc-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-top: 2.5rem;
+}
+
+.mc-stats strong {
+  display: block;
+  font-size: 1.5rem;
+}
+
+.mc-stats span {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- Sections ---------- */
+.mc-section {
+  padding: 5rem 0;
+}
+
+.mc-section-title {
+  font-weight: 700;
+  color: var(--bs-dark);
+  letter-spacing: -0.01em;
+}
+
+.mc-section-sub {
+  color: var(--bs-secondary);
+  max-width: 56ch;
+}
+
+.mc-service {
+  background: #fff;
+  border: 1px solid rgba(var(--bs-dark-rgb), 0.08);
+  border-radius: 12px;
+  padding: 1.5rem;
+  height: 100%;
+}
+
+.mc-service-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(var(--bs-primary-rgb), 0.1);
+  color: var(--bs-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+/* Steps (a genuine sequence, so numbered) */
+.mc-steps {
+  background: #fff;
+}
+
+.mc-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bs-primary);
+  color: #fff;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+/* About */
+.mc-about-list li {
+  margin-bottom: 0.6rem;
+}
+
+.mc-about-list i {
+  color: var(--bs-success);
+  margin-right: 0.5rem;
+}
+
+/* CTA */
+.mc-cta {
+  background: var(--bs-primary);
+  color: #fff;
+  border-radius: 16px;
+  padding: 3rem 1.5rem;
+}
+
+/* Contact */
+.mc-contact a {
+  color: var(--bs-primary);
+  text-decoration: none;
+}
+
+.mc-contact a:hover {
+  text-decoration: underline;
+}
+
+/* Footer */
+.mc-footer {
+  background: var(--bs-dark);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 1.5rem 0;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 991.98px) {
+  .mc-hero {
+    min-height: auto;
+    padding: 4rem 0;
+  }
+  .mc-hero-card {
+    margin: 2rem 0 0;
+  }
+}
+
+/* ---------- Get started modal ---------- */
+.mc-role-option {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(var(--bs-dark-rgb), 0.12);
+  border-radius: 12px;
+  color: var(--bs-dark);
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+ 
+.mc-role-option:hover,
+.mc-role-option:focus-visible {
+  border-color: var(--bs-primary);
+  background: rgba(var(--bs-primary-rgb), 0.04);
+  color: var(--bs-dark);
+}
+ 
+.mc-role-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(var(--bs-primary-rgb), 0.1);
+  color: var(--bs-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+ 
+.mc-modal-header {
+  justify-content: center;
+  position: relative;
+}
+ 
+.mc-modal-header .btn-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  margin: 0;
+}
+ 

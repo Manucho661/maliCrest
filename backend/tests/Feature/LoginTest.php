@@ -112,4 +112,38 @@ class LoginTest extends TestCase
 
         $response->assertStatus(429);
     }
+
+    public function test_inactive_user_cannot_login(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'inactive@example.com',
+            'password' => Hash::make('Password123!'),
+            'status' => 'inactive',
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'email' => 'inactive@example.com',
+            'password' => 'Password123!',
+        ]);
+
+        $response->assertForbidden();
+
+        $response->assertJson([
+            'message' => 'Your account is not active. Please contact the administrator.',
+        ]);
+    }
+
+    public function test_suspended_user_cannot_login(): void
+    {
+        $user = User::factory()->create([
+            'status' => 'suspended',
+        ]);
+
+        $response = $this->postJson('/api/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertForbidden();
+    }
 }

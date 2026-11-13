@@ -260,7 +260,6 @@ class RegistrationTest extends TestCase
         ]);
     }
 
-
     public function test_registration_is_rate_limited_after_five_attempts(): void
     {
         $role = Role::firstOrCreate([

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginUserRequest;
+use Google\Client as GoogleClient;
 use App\Http\Requests\RegisterUserRequest;
 use App\Http\Requests\ResetPasswordRequest;
 use App\Models\User;
@@ -85,12 +86,90 @@ class AuthenticationController extends Controller
             ], 401);
         }
 
+        // Check whether the user's account is active
+        if ($user->status !== 'active') {
+            return response()->json([
+                'message' => 'Your account is not active. Please contact the administrator.',
+            ], 403);
+        }
+
         $token = $user->createToken(
             'malicrest-api',
             ['*'],
             now()->addDays(7)
         )->plainTextToken;
 
+        return response()->json([
+            'message' => 'Login successful.',
+            'token' => $token,
+            'user' => [
+                'id' => $user->id,
+                'first_name' => $user->first_name,
+                'surname' => $user->surname,
+                'email' => $user->email,
+                'role' => $user->roles()->pluck('name')->first(),
+            ],
+        ], 200);
+    }
+
+    public function googleLogin(Request $request)
+    {
+        // 1. Validate incoming Google credential
+        $validated = $request->validate([
+            'credential' => ['required', 'string'],
+        ]);
+
+        // 2. Verify Google's ID token
+        $googleClient = new GoogleClient([
+            'client_id' => config('services.google.client_id'),
+        ]);
+
+        try {
+            $payload = $googleClient->verifyIdToken(
+                $validated['credential']
+            );
+        } catch (\Throwable $e) {
+            $payload = false;
+        }
+
+        // 3. Reject invalid or unverified Google accounts
+        if (
+            !$payload ||
+            empty($payload['email']) ||
+            !($payload['email_verified'] ?? false)
+        ) {
+            return response()->json([
+                'message' => 'Invalid Google authentication.',
+            ], 401);
+        }
+
+        // 4. Find an existing MaliCrest user
+        $user = User::where(
+            'email',
+            strtolower($payload['email'])
+        )->first();
+
+        if (!$user) {
+            return response()->json([
+                'message' => 'No MaliCrest account exists with this Google email. Please register first.',
+            ], 403);
+        }
+
+        // Check whether the user's account is active
+        if ($user->status !== 'active') {
+            return response()->json([
+                'message' => 'Your account is not active. Please contact the administrator.',
+            ], 403);
+        }
+
+        // 5. Generate Sanctum token
+        $token = $user->createToken(
+            'malicrest-api',
+            ['*'],
+            now()->addDays(7)
+        )->plainTextToken;
+
+        // 6. Return authenticated user details
         return response()->json([
             'message' => 'Login successful.',
             'token' => $token,

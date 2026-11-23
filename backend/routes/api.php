@@ -6,10 +6,6 @@ use App\Http\Controllers\AuthenticationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
 // Authentication routes
 Route::post('/register', [AuthenticationController::class, 'register'])
     ->middleware('throttle:5,1');
@@ -27,10 +23,26 @@ Route::post('/reset-password', [
     'resetPassword',
 ]);
 
+Route::middleware(['auth:sanctum'])
+    ->group(function () {
+        Route::post('/logout', [
+            AuthenticationController::class,
+            'logout',
+        ]);
+    });
+
 Route::middleware(['auth:sanctum', 'account.active'])
     ->group(function () {
         Route::get('/user', function (Request $request) {
-            return $request->user();
+            $user = $request->user()->load('roles');
+
+            return response()->json([
+                'id' => $user->id,
+                'first_name' => $user->first_name,
+                'surname' => $user->surname,
+                'email' => $user->email,
+                'role' => $user->roles->first()?->name,
+            ]);
         });
     });
 
@@ -51,3 +63,11 @@ Route::middleware(['auth:sanctum', 'admin'])
     });
 
 // property manager routes
+
+Route::middleware(['auth:sanctum'])
+    ->group(function () {
+        Route::get('/logout', [
+            AuthenticationController::class,
+            'index',
+        ]);
+    });

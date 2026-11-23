@@ -1,0 +1,43 @@
+:root {
+  --header-h: 56px;
+  --sidebar-w: 240px;
+}
+
+.app-header {
+  height: var(--header-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Small screens: scrollable top nav under the header */
+.top-nav {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 1010;
+}
+.top-nav-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.top-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+.top-nav .nav-link {
+  white-space: nowrap;
+}
+
+/* md and up: fixed-width sidebar that stays in view */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  align-self: flex-start;
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  overflow-y: auto;
+}
+
+/* Lets wide content (tables) scroll instead of stretching the layout */
+.content-col {
+  min-width: 0;
+}

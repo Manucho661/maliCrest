@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\PropertyManagerController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\Locations\CountyController;
+use App\Http\Controllers\Locations\ConstituencyController;
 use App\Http\Controllers\AuthenticationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +49,25 @@ Route::middleware(['auth:sanctum', 'account.active'])
         });
     });
 
+// Location routes
+// counties
+Route::middleware(['auth:sanctum', 'admin'])
+    ->group(function () {
+        Route::apiResource('counties', CountyController::class);
+    });
+
+// constituencies
+Route::middleware(['auth:sanctum', 'admin'])
+    ->group(function () {
+        Route::apiResource('constituencies', ConstituencyController::class);
+    });
+
+// properties
+Route::middleware(['auth:sanctum', 'property_manager'])
+    ->group(function () {
+        Route::apiResource('properties', PropertyController::class);
+    });
+
 // Admin routes
 Route::middleware(['auth:sanctum', 'admin'])
     ->prefix('admin')
@@ -63,7 +85,6 @@ Route::middleware(['auth:sanctum', 'admin'])
     });
 
 // property manager routes
-
 Route::middleware(['auth:sanctum'])
     ->group(function () {
         Route::get('/logout', [

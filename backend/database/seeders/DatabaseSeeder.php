@@ -27,6 +27,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PropertyManagerSeeder::class,
             TenantSeeder::class,
+            CountySeeder::class,
+            ConstituencySeeder::class,
+            PropertySeeder::class,
         ]);
     }
 }

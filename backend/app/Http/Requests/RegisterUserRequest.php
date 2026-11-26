@@ -67,7 +67,7 @@ class RegisterUserRequest extends FormRequest
                     ->whereIn('name', [
                         'property_manager',
                         'tenant',
-                        'admin',
+
                         'service_provider',
                     ]),
             ],

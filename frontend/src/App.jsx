@@ -13,11 +13,12 @@ import ResetPassword from "./pages/auth/ResetPassword";
 
 // admin
 import AdminLayout from "./pages/admin/AdminLayout";
+import PropertyManagers from "./pages/admin/users/PropertyManagers";
 
 // Dashboards
 import Dashboard from "./pages/admin/Dashboard";
 import TenantDashboard from "./pages/tenant/Dashboard";
-import PropertyUserDashboard from "./pages/propertyUser/Dashboard";
+import PropertyManagerDashboard from "./pages/propertyManager/Dashboard";
 
 // Route protection
 import ProtectedRoute from "./pages/routes/ProtectedRoute"
@@ -42,6 +43,7 @@ function App() {
             <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
                 <Route element={<AdminLayout />}>
                     <Route path="/admin" element={<Dashboard />} />
+                    <Route path="/users/property-managers" element={<PropertyManagers/>} />
                 </Route>
             </Route>
 
@@ -52,7 +54,7 @@ function App() {
 
             {/* Property Manager Routes */}
             <Route element={<ProtectedRoute allowedRoles={["property_manager"]} />}>
-                <Route path="/property-user" element={<PropertyUserDashboard />} />
+                <Route path="/property-user" element={<PropertyManagerDashboard />} />
             </Route>
 
             {/* Unknown Routes */}

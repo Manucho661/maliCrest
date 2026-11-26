@@ -14,6 +14,8 @@ const Register = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const role = searchParams.get("role");
+  // const role = 'admin';
+
   useEffect(() => {
     if (!role) {
       navigate("/", { replace: true });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./PropertyManagers.css";
+import "../../../assets/css/admin/PropertyManagers.css";
 
 const PAGE_SIZE = 5;
 

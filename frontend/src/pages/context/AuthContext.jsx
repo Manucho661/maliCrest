@@ -43,6 +43,19 @@ export const AuthProvider = ({ children }) => {
         return response.data;
     };
 
+    const googleLogin = async (credentialResponse) => {
+
+
+        const response = await api.post('/google-login', {
+            credential: credentialResponse.credential,
+        });
+        localStorage.setItem("auth_token", response.data.token);
+
+        await fetchUser();
+
+        return response.data;
+    };
+
     // Register user
     const register = async (userData) => {
         const response = await api.post("/register", userData);
@@ -75,6 +88,7 @@ export const AuthProvider = ({ children }) => {
                 loading,
                 isAuthenticated,
                 login,
+                googleLogin,
                 register,
                 logout,
                 fetchUser

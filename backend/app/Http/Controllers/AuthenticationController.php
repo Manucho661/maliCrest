@@ -152,7 +152,7 @@ class AuthenticationController extends Controller
         if (!$user) {
             return response()->json([
                 'message' => 'No MaliCrest account exists with this Google email. Please register first.',
-            ], 403);
+            ], 401);
         }
 
         // Check whether the user's account is active

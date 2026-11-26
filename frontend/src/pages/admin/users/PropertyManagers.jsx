@@ -1,63 +1,45 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "../../../assets/css/admin/PropertyManagers.css";
-
-const PAGE_SIZE = 5;
-
-const initialManagers = [
-  { id: 1, name: "Grace Wanjiru", email: "grace.wanjiru@example.com", phone: "+254 712 345 678", properties: 8, units: 64, status: "active", joined: "2024-02-14" },
-  { id: 2, name: "Brian Otieno", email: "brian.otieno@example.com", phone: "+254 722 456 789", properties: 5, units: 38, status: "active", joined: "2024-03-09" },
-  { id: 3, name: "Faith Mwangi", email: "faith.mwangi@example.com", phone: "+254 733 567 890", properties: 12, units: 110, status: "active", joined: "2023-11-21" },
-  { id: 4, name: "Kevin Kiprop", email: "kevin.kiprop@example.com", phone: "+254 701 678 901", properties: 3, units: 21, status: "inactive", joined: "2024-06-30" },
-  { id: 5, name: "Mercy Achieng", email: "mercy.achieng@example.com", phone: "+254 711 789 012", properties: 6, units: 45, status: "active", joined: "2024-01-18" },
-  { id: 6, name: "Peter Kamau", email: "peter.kamau@example.com", phone: "+254 720 890 123", properties: 2, units: 14, status: "suspended", joined: "2024-08-05" },
-  { id: 7, name: "Lucy Njeri", email: "lucy.njeri@example.com", phone: "+254 734 901 234", properties: 9, units: 72, status: "active", joined: "2023-09-12" },
-  { id: 8, name: "Samuel Mutua", email: "samuel.mutua@example.com", phone: "+254 745 012 345", properties: 4, units: 30, status: "active", joined: "2024-04-27" },
-  { id: 9, name: "Esther Chebet", email: "esther.chebet@example.com", phone: "+254 757 123 456", properties: 7, units: 52, status: "inactive", joined: "2024-05-16" },
-  { id: 10, name: "Daniel Odhiambo", email: "daniel.odhiambo@example.com", phone: "+254 768 234 567", properties: 10, units: 88, status: "active", joined: "2023-12-02" },
-  { id: 11, name: "Naomi Wafula", email: "naomi.wafula@example.com", phone: "+254 790 345 678", properties: 1, units: 8, status: "suspended", joined: "2024-09-19" },
-  { id: 12, name: "Joseph Karanja", email: "joseph.karanja@example.com", phone: "+254 702 456 789", properties: 6, units: 47, status: "active", joined: "2024-07-08" },
-];
+import api from "../../../lib/api";
 
 export default function PropertyManagers() {
-  const [managers, setManagers] = useState(initialManagers);
+  const [managers, setManagers] = useState([]);
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
+  const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ current_page: 1, last_page: 1, from: 0, to: 0, total: 0 });
 
-  // Filter, then paginate
-  const term = search.trim().toLowerCase();
-  const filtered = managers.filter(
-    (m) =>
-      (status === "all" || m.status === status) &&
-      (!term ||
-        m.name.toLowerCase().includes(term) ||
-        m.email.toLowerCase().includes(term) ||
-        m.phone.includes(term))
-  );
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const start = (currentPage - 1) * PAGE_SIZE;
-  const visible = filtered.slice(start, start + PAGE_SIZE);
+
+  // use effect
+  useEffect(() => {
+    const fetchManagers = async () => {
+      try {
+        const response = await api.get('/admin/property-managers', { params: { page } });
+        const { data, ...pagination } = response.data.data;
+
+        setManagers(data);
+        setMeta(pagination);
+      } catch (error) {
+        console.error('Failed to fetch managers:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchManagers();
+  }, [page]);
+
+  if (loading) {
+    return <p>Loading properties...</p>;
+  }
 
   const stats = [
     { label: "Total managers", tone: "primary", value: managers.length },
-    { label: "Active", tone: "success", value: managers.filter((m) => m.status === "active").length },
+    { label: "Active", tone: "success", value: managers.filter((m) => m.user.status === "active").length },
     { label: "Inactive / suspended", tone: "warning", value: managers.filter((m) => m.status !== "active").length },
     { label: "Properties managed", tone: "info", value: managers.reduce((sum, m) => sum + m.properties, 0) },
   ];
 
-  const toggleStatus = (id) =>
-    setManagers(
-      managers.map((m) =>
-        m.id === id ? { ...m, status: m.status === "active" ? "suspended" : "active" } : m
-      )
-    );
-
-  const remove = (manager) => {
-    if (window.confirm(`Delete ${manager.name}? This cannot be undone.`)) {
-      setManagers(managers.filter((m) => m.id !== manager.id));
-    }
-  };
 
   return (
     <div className="pm-page">
@@ -106,11 +88,7 @@ export default function PropertyManagers() {
               <select
                 className="form-select"
                 aria-label="Filter by status"
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value);
-                  setPage(1);
-                }}
+
               >
                 <option value="all">All statuses</option>
                 <option value="active">Active</option>
@@ -128,41 +106,41 @@ export default function PropertyManagers() {
                 <th>Manager</th>
                 <th className="d-none d-md-table-cell">Phone</th>
                 <th className="text-center">Properties</th>
-                <th className="d-none d-lg-table-cell text-center">Units</th>
+
                 <th>Status</th>
                 <th className="d-none d-lg-table-cell">Joined</th>
                 <th className="text-end">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {visible.length === 0 && (
+              {managers.length === 0 && (
                 <tr>
                   <td colSpan={7} className="text-center text-secondary py-5">
                     No property managers match your search.
                   </td>
                 </tr>
               )}
-              {visible.map((m) => (
+              {managers.map((m) => (
                 <tr key={m.id}>
                   <td>
                     <div className="d-flex align-items-center gap-2">
-                      <span className="avatar" aria-hidden="true">
+                      {/* <span className="avatar" aria-hidden="true">
                         {m.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
-                      </span>
+                      </span> */}
                       <div>
-                        <div className="fw-semibold">{m.name}</div>
-                        <div className="text-secondary small">{m.email}</div>
+                        <div className="fw-semibold">{m.user.first_name}</div>
+                        <div className="text-secondary small">{m.user.email}</div>
                       </div>
                     </div>
                   </td>
-                  <td className="d-none d-md-table-cell text-nowrap">{m.phone}</td>
-                  <td className="text-center">{m.properties}</td>
-                  <td className="d-none d-lg-table-cell text-center">{m.units}</td>
+                  <td className="d-none d-md-table-cell text-nowrap">{m.user.phone_number}</td>
+                  <td className="text-center">{m.properties_count}</td>
+
                   <td>
-                    <span className={`status-badge status-${m.status}`}>{m.status}</span>
+                    <span className={`status-badge status-${m.user.status}`}>{m.user.status}</span>
                   </td>
                   <td className="d-none d-lg-table-cell text-nowrap">
-                    {new Date(m.joined).toLocaleDateString("en-KE", {
+                    {new Date(m.user.updated_at).toLocaleDateString("en-KE", {
                       day: "numeric",
                       month: "short",
                       year: "numeric",
@@ -188,25 +166,35 @@ export default function PropertyManagers() {
         {/* Pagination */}
         <div className="pm-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
           <span className="text-secondary small">
-            {filtered.length === 0
+            {meta.total === 0
               ? "0 results"
-              : `Showing ${start + 1}–${start + visible.length} of ${filtered.length}`}
+              : `Showing ${meta.from}–${meta.to} of ${meta.total}`}
           </span>
           <ul className="pagination pagination-sm mb-0">
-            <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-              <button type="button" className="page-link" onClick={() => setPage(currentPage - 1)}>
+            <li className={`page-item ${meta.current_page === 1 ? "disabled" : ""}`}>
+              <button
+                type="button"
+                className="page-link"
+                disabled={meta.current_page === 1}
+                onClick={() => setPage(meta.current_page - 1)}
+              >
                 Previous
               </button>
             </li>
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-              <li className={`page-item ${n === currentPage ? "active" : ""}`} key={n}>
+            {Array.from({ length: meta.last_page }, (_, i) => i + 1).map((n) => (
+              <li className={`page-item ${n === meta.current_page ? "active" : ""}`} key={n}>
                 <button type="button" className="page-link" onClick={() => setPage(n)}>
                   {n}
                 </button>
               </li>
             ))}
-            <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
-              <button type="button" className="page-link" onClick={() => setPage(currentPage + 1)}>
+            <li className={`page-item ${meta.current_page === meta.last_page ? "disabled" : ""}`}>
+              <button
+                type="button"
+                className="page-link"
+                disabled={meta.current_page === meta.last_page}
+                onClick={() => setPage(meta.current_page + 1)}
+              >
                 Next
               </button>
             </li>

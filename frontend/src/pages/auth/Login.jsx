@@ -50,7 +50,7 @@ export default function Login() {
       } else if (role === "tenant") {
         navigate("/tenant");
       } else if (role === "property_manager") {
-        navigate("/property-user");
+        navigate("/property-manager");
       } else {
         // navigate("/");
       }
@@ -95,7 +95,7 @@ export default function Login() {
       } else if (role === "tenant") {
         navigate("/tenant");
       } else if (role === "property_manager") {
-        navigate("/property-user");
+        navigate("/property-manager");
       } else {
         // navigate("/");
       }

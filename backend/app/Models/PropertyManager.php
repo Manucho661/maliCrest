@@ -19,4 +19,5 @@ class PropertyManager extends Model
     {
         return $this->hasMany(Property::class);
     }
+
 }

@@ -18,7 +18,13 @@ import PropertyManagers from "./pages/admin/users/PropertyManagers";
 // Dashboards
 import Dashboard from "./pages/admin/Dashboard";
 import TenantDashboard from "./pages/tenant/Dashboard";
+
+// property managers
 import PropertyManagerDashboard from "./pages/propertyManager/Dashboard";
+import PropertyManagerLayout from "./pages/propertyManager/PropertyManagerLayout";
+
+// common
+import Properties from "./pages/common/Properties";
 
 // Route protection
 import ProtectedRoute from "./pages/routes/ProtectedRoute"
@@ -43,18 +49,21 @@ function App() {
             <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
                 <Route element={<AdminLayout />}>
                     <Route path="/admin" element={<Dashboard />} />
-                    <Route path="/users/property-managers" element={<PropertyManagers/>} />
+                    <Route path="/users/property-managers" element={<PropertyManagers />} />
+                </Route>
+            </Route>
+
+            {/* Property Manager Routes */}
+            <Route element={<ProtectedRoute allowedRoles={["property_manager"]} />}>
+                <Route element={<PropertyManagerLayout />}>
+                    <Route path="/property-manager" element={<PropertyManagerDashboard />} />
+                    <Route path="/property-manager/properties" element={<Properties />} />
                 </Route>
             </Route>
 
             {/* Tenant Routes */}
             <Route element={<ProtectedRoute allowedRoles={["tenant"]} />}>
                 <Route path="/tenant" element={<TenantDashboard />} />
-            </Route>
-
-            {/* Property Manager Routes */}
-            <Route element={<ProtectedRoute allowedRoles={["property_manager"]} />}>
-                <Route path="/property-user" element={<PropertyManagerDashboard />} />
             </Route>
 
             {/* Unknown Routes */}

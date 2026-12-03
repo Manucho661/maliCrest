@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "../../../assets/css/admin/PropertyManagers.css";
+import { Modal, Button, Form } from 'react-bootstrap';
 import api from "../../../lib/api";
 
 export default function PropertyManagers() {
@@ -9,6 +10,40 @@ export default function PropertyManagers() {
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ current_page: 1, last_page: 1, from: 0, to: 0, total: 0 });
 
+  // suspension modal state
+  const [suspendTarget, setSuspendTarget] = useState(null);
+  const [showSuspend, setShowSuspend] = useState(false);
+  const [reason, setReason] = useState("");
+  const [note, setNote] = useState("");
+
+  const suspendReasons = ["Policy violation", "Unremitted funds", "Under investigation", "Other"];
+ 
+  const openSuspend = (manager) => {
+    setSuspendTarget(manager);
+    setShowSuspend(true);
+  };
+
+  const confirmSuspend = (e) => {
+    e.preventDefault();
+    // reason and note are available here to send to your API
+    toggleStatus(suspendTarget.id);
+    setShowSuspend(false);
+  };
+
+// activation modal state
+  const [activateTarget, setActivateTarget] = useState(null);
+  const [showActivate, setShowActivate] = useState(false);
+
+  const openActivate = (manager) => {
+    setActivateTarget(manager);
+    setShowActivate(true);
+  }
+
+  const confirmActivate = (e) => {
+    e.preventDefault();
+    toggleStatus(activateTarget.id);
+    setShowActivate(false);
+  }
 
   // use effect
   useEffect(() => {
@@ -149,13 +184,12 @@ export default function PropertyManagers() {
                   <td className="text-end text-nowrap">
                     {/* TODO: link View and Edit to their pages */}
                     <button type="button" className="action-link">View</button>
-                    <button type="button" className="action-link">Edit</button>
-                    <button type="button" className="action-link neutral" onClick={() => toggleStatus(m.id)}>
-                      {m.status === "active" ? "Suspend" : "Activate"}
+                   <button type="button" className="action-link neutral" onClick={() => (m.user.status === "active" ? openSuspend(m) : openActivate(m))}>
+                      {m.user.status === "active" ? "Suspend" : "Activate"}
                     </button>
-                    <button type="button" className="action-link danger" onClick={() => remove(m)}>
+                    {/* <button type="button" className="action-link danger" onClick={() => remove(m)}>
                       Delete
-                    </button>
+                    </button> */}
                   </td>
                 </tr>
               ))}
@@ -201,6 +235,88 @@ export default function PropertyManagers() {
           </ul>
         </div>
       </div>
+
+      {/* modals */}
+      {/* Suspend modal */}
+      <Modal
+        show={showSuspend}
+        onHide={() => setShowSuspend(false)}
+        onExited={() => {
+          setReason("");
+          setNote("");
+        }}
+        centered
+      >
+        <Form onSubmit={confirmSuspend}>
+          <Modal.Header closeButton>
+            <Modal.Title as="h5">Suspend property manager</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <p className="mb-3">
+              You are about to suspend <strong>{suspendTarget?.name}</strong>. They will lose
+              access to MaliCrest and cannot manage their {suspendTarget?.properties} properties
+              until reactivated.
+            </p>
+            <Form.Group className="mb-3" controlId="suspendReason">
+              <Form.Label>Reason</Form.Label>
+              <Form.Select value={reason} onChange={(e) => setReason(e.target.value)} required>
+                <option value="">Select a reason</option>
+                {suspendReasons.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </Form.Select>
+            </Form.Group>
+            <Form.Group controlId="suspendNote">
+              <Form.Label>
+                Note <span className="text-secondary">(optional)</span>
+              </Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={3}
+                maxLength={300}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </Form.Group>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="light" onClick={() => setShowSuspend(false)}>
+              Cancel
+            </Button>
+            <Button variant="danger" type="submit">
+              Suspend
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
+
+      {/* activate modal */}
+      <Modal
+        show={showActivate}
+        onHide={() => setShowActivate(false)}
+      >
+        <Form onSubmit={confirmActivate}>
+          <Modal.Header closeButton>
+            <Modal.Title as="h5">Activate property manager</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <p className="mb-3">
+              You are about to activate <strong>{activateTarget?.name}</strong>. They will regain
+              access to MaliCrest and can manage their {activateTarget?.properties} properties.
+            </p>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="light" onClick={() => setShowActivate(false)}>
+              Cancel
+            </Button>
+            <Button variant="success" type="submit">
+              Activate
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
     </div>
   );
 }

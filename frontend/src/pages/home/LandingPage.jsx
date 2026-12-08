@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import "../../assets/css/home/LandingPage.css";
 import logo from "../../assets/logo/logo.svg";
 import { Modal } from "react-bootstrap";
+import { useAuth } from "../../pages/context/AuthContext";
 
 
 // Requires Bootstrap 5 CSS and Bootstrap Icons, e.g. in index.html:
@@ -59,6 +60,8 @@ const steps = [
 ];
 
 const LandingPage = () => {
+  const { user, logout } = useAuth();
+
   // state for showing the "get started" modal
   const [showModal, setShowModal] = useState(false);
 
@@ -71,6 +74,16 @@ const LandingPage = () => {
   const handleNavigateToRegister = (role) => {
     navigate(`/register?role=${role}`);
   }
+
+  const handleNavigateToDashboard = () => {
+  
+      let role = user.role;
+      if (role ==="property_manager" ) {
+        role = "property-manager";
+      }
+      navigate(`/${role}`);
+    
+  };
 
   return (
     <div className="mc-landing">
@@ -104,14 +117,37 @@ const LandingPage = () => {
                 <li className="nav-item">
                   <a className="nav-link" href="#contact">Contact</a>
                 </li>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/login">Login</Link>
-                </li>
-                <li className="nav-item ms-lg-2 mt-2 mt-lg-0">
-                  <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-                    Get started
-                  </button>
-                </li>
+                {user ? (
+                  <>
+                    <li className="nav-item ms-lg-2 mt-2 mt-lg-0">
+                      <button className="btn btn-primary" onClick={handleNavigateToDashboard}>
+                        Dashboard
+                      </button>
+                    </li>
+                    <li className="nav-item ms-lg-2 mt-2 mt-lg-0">
+                      <button className="btn btn-outline-danger" onClick={logout}>
+                        Logout
+                      </button>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li className="nav-item">
+                      <Link className="nav-link" to="/login">
+                        Login
+                      </Link>
+                    </li>
+
+                    <li className="nav-item ms-lg-2 mt-2 mt-lg-0">
+                      <button
+                        className="btn btn-primary"
+                        onClick={() => setShowModal(true)}
+                      >
+                        Get started
+                      </button>
+                    </li>
+                  </>
+                )}
               </ul>
             </div>
           </div>

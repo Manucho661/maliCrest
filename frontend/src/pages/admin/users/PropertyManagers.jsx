@@ -142,9 +142,9 @@ export default function PropertyManagers() {
           <p className="text-secondary mb-0">Manage the people who run your properties.</p>
         </div>
         {/* TODO: open an add-manager form or modal */}
-        <button type="button" className="btn btn-primary">
+        <Link to="/admin/property-managers/add" className="btn btn-primary">
           Add property manager
-        </button>
+        </Link>
       </div>
 
       {/* Summary */}

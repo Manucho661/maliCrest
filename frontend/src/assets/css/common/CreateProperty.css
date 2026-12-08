@@ -1,0 +1,59 @@
+/* Scoped to the CreateProperty page. Uses your :root palette variables. */
+
+.cp-page {
+  max-width: 900px;
+}
+
+.cp-page .cp-card {
+  background: #fff;
+  border: 1px solid #e5e9f0;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(var(--bs-dark-rgb), 0.06);
+  overflow: hidden;
+}
+
+.cp-page .cp-section {
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-bottom: 1px solid #e5e9f0;
+}
+
+.cp-page .cp-section-title {
+  margin: 0 0 1rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--bs-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--bs-dark);
+}
+
+.cp-page .form-label {
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--bs-dark);
+}
+
+.cp-page .form-control:focus,
+.cp-page .form-select:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.2);
+}
+
+.cp-page .form-select:disabled {
+  background-color: var(--bs-light);
+  cursor: not-allowed;
+}
+
+.cp-page .cp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  background: #f8fafc;
+}
+
+@media (max-width: 575.98px) {
+  .cp-page .cp-actions .btn {
+    flex: 1;
+  }
+}

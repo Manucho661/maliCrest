@@ -50,6 +50,7 @@ Route::middleware(['auth:sanctum', 'account.active'])
     });
 
 // Location routes
+
 // counties
 Route::middleware(['auth:sanctum', 'admin'])
     ->group(function () {

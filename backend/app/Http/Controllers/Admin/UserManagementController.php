@@ -14,7 +14,7 @@ class UserManagementController extends Controller
             'status' => 'required|in:active,inactive,suspended',
         ]);
 
-        // Prevent an admin from accidentally disabling their own account.
+        // Prevent admins from changing their own account status.
         if ($request->user()->id === $user->id) {
             return response()->json([
                 'message' => 'You cannot change your own account status.',
@@ -24,6 +24,7 @@ class UserManagementController extends Controller
         $user->status = $validated['status'];
         $user->save();
 
+        // Revoke existing Sanctum tokens for inactive/suspended users.
         if ($user->status !== 'active') {
             $user->tokens()->delete();
         }

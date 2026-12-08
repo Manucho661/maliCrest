@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import "../../../assets/css/admin/PropertyManagers.css";
 import { Modal, Button, Form } from 'react-bootstrap';
+import toast from "react-hot-toast";
 import api from "../../../lib/api";
 
 export default function PropertyManagers() {
@@ -13,24 +14,57 @@ export default function PropertyManagers() {
   // suspension modal state
   const [suspendTarget, setSuspendTarget] = useState(null);
   const [showSuspend, setShowSuspend] = useState(false);
+  const [suspending, setSuspending] = useState(false);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
 
+
   const suspendReasons = ["Policy violation", "Unremitted funds", "Under investigation", "Other"];
- 
+
   const openSuspend = (manager) => {
     setSuspendTarget(manager);
+    console.log(manager);
     setShowSuspend(true);
   };
 
-  const confirmSuspend = (e) => {
+  const confirmSuspend = async (e) => {
     e.preventDefault();
     // reason and note are available here to send to your API
-    toggleStatus(suspendTarget.id);
+    try {
+      setSuspending(true);
+      console.log("Suspending manager:", suspendTarget, "Reason:", reason, "Note:", note);
+      const response = await api.patch(`/admin/users/${suspendTarget}/status`, {
+        status: 'suspended',
+        reason,
+        note
+      });
+      toast.success("Property manager suspended successfully.");
+      setManagers((prevManagers) =>
+        prevManagers.map((m) =>
+          m.user.id === suspendTarget ? { ...m, user: { ...m.user, status: "suspended" } } : m
+        )
+      );
+      setShowSuspend(false);
+    } catch (error) {
+      if (!error.response) {
+        toast.error("Unable to connect. Check your connection and try again.");
+      } else if (error.response.status === 400) {
+        toast.error("Invalid request. Please check the details and try again.");
+      } else if (error.response.status === 404) {
+        toast.error("Property manager not found.");
+      } else if (error.response.status === 500) {
+        toast.error("Server error. Please try again later.");
+      } else {
+        toast.error("An unexpected error occurred. Please try again.");
+      }
+    }
+    setSuspending(false);
     setShowSuspend(false);
   };
 
-// activation modal state
+
+
+  // activation modal state
   const [activateTarget, setActivateTarget] = useState(null);
   const [showActivate, setShowActivate] = useState(false);
 
@@ -39,9 +73,32 @@ export default function PropertyManagers() {
     setShowActivate(true);
   }
 
-  const confirmActivate = (e) => {
+  const confirmActivate = async (e) => {
     e.preventDefault();
-    toggleStatus(activateTarget.id);
+    try {
+      await api.patch(`/admin/users/${activateTarget}/status`, {
+        status: 'active'
+      });
+      toast.success("Property manager activated successfully.");
+      setManagers((prevManagers) =>
+        prevManagers.map((m) =>
+          m.user.id === activateTarget ? { ...m, user: { ...m.user, status: "active" } } : m
+        )
+      );
+    } catch (error) {
+      if (!error.response) {
+        toast.error("Unable to connect. Check your connection and try again.");
+      } else if (error.response.status === 400) {
+        toast.error("Invalid request. Please check the details and try again.");
+      } else if (error.response.status === 404) {
+        toast.error("Property manager not found.");
+      } else if (error.response.status === 500) {
+        toast.error("Server error. Please try again later.");
+      } else {
+        toast.error("An unexpected error occurred. Please try again.");
+      }
+    }
+
     setShowActivate(false);
   }
 
@@ -184,7 +241,7 @@ export default function PropertyManagers() {
                   <td className="text-end text-nowrap">
                     {/* TODO: link View and Edit to their pages */}
                     <button type="button" className="action-link">View</button>
-                   <button type="button" className="action-link neutral" onClick={() => (m.user.status === "active" ? openSuspend(m) : openActivate(m))}>
+                    <button type="button" className="action-link neutral" onClick={() => (m.user.status === "active" ? openSuspend(m.user_id) : openActivate(m.user_id))}>
                       {m.user.status === "active" ? "Suspend" : "Activate"}
                     </button>
                     {/* <button type="button" className="action-link danger" onClick={() => remove(m)}>
@@ -286,7 +343,7 @@ export default function PropertyManagers() {
               Cancel
             </Button>
             <Button variant="danger" type="submit">
-              Suspend
+              {suspending ? "Suspending..." : "Suspend"}
             </Button>
           </Modal.Footer>
         </Form>

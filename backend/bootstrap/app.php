@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\AdminPropertyManager;
 use App\Http\Middleware\EnsureUserIsPropertyManager;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureUserIsAdmin::class,
             'property_manager' => EnsureUserIsPropertyManager::class,
             'account.active' => EnsureAccountIsActive::class,
+            'admin_property_manager' => AdminPropertyManager::class,
+    
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

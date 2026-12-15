@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../../assets/css/common/CreateProperty.css";
+import api from "../../../lib/api";
 
 const constituencies = {
   Nairobi: ["Westlands", "Kasarani"],
@@ -22,6 +23,9 @@ const emptyForm = {
 export default function CreateProperty() {
   const navigate = useNavigate();
   const [form, setForm] = useState(emptyForm);
+  const [counties, setCounties] = useState([]);
+  const [loadingCounties, setLoadingCounties] = useState(true);
+  const [countiesError, setCountiesError] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -39,6 +43,27 @@ export default function CreateProperty() {
     console.log(form);
     setForm(emptyForm);
   };
+
+  // useeffects
+  useEffect(() => {
+    const fetchCounties = async () => {
+      try {
+        // Fetch counties from your API and update the `constituencies` object
+        // Example: const response = await api.get('/counties');
+        // Update the `constituencies` object based on the response
+        const response = await api.get("/counties");
+        const countiesData = response.data.data;
+        setCounties(countiesData);
+        setLoadingCounties(false);
+      } catch (error) {
+        console.error("Failed to fetch counties:", error);
+        setCountiesError("Failed to fetch counties");
+        setLoadingCounties(false);
+      }
+    }
+    fetchCounties();
+
+  }, []);
 
   return (
     <div className="cp-page">
@@ -142,15 +167,23 @@ export default function CreateProperty() {
                 id="county"
                 name="county"
                 value={form.county}
-                onChange={handleCounty}
                 required
+                disabled={loadingCounties || !counties || counties.length <= 1}
               >
-                <option value="">Select county</option>
-                {Object.keys(constituencies).map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
+                {loadingCounties ? (
+                  <option value="">Loading counties...</option>
+                ) : counties && counties.length > 1 ? (
+                  <>
+                    <option value="">Select county</option>
+                    {counties.map((county) => (
+                      <option key={county.id} value={county.county_name}>
+                        {county.county_name}
+                      </option>
+                    ))}
+                  </>
+                ) : (
+                  <option value="">Failed to fetch counties</option>
+                )}
               </select>
             </div>
             <div className="col-12 col-md-6">

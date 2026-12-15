@@ -52,16 +52,29 @@ Route::middleware(['auth:sanctum', 'account.active'])
 // Location routes
 
 // counties
-Route::middleware(['auth:sanctum', 'admin'])
-    ->group(function () {
-        Route::apiResource('counties', CountyController::class);
-    });
+// Counties - Admin and Property Manager
+Route::middleware(['auth:sanctum', 'admin_property_manager'])->group(function () {
+    Route::get('counties', [CountyController::class, 'index']);
+    Route::get('counties/{county}', [CountyController::class, 'show']);
 
-// constituencies
-Route::middleware(['auth:sanctum', 'admin'])
-    ->group(function () {
-        Route::apiResource('constituencies', ConstituencyController::class);
-    });
+    Route::get('constituencies', [ConstituencyController::class, 'index']);
+    Route::get('constituencies/{constituency}', [ConstituencyController::class, 'show']);
+});
+
+
+// Counties and Constituencies - Admin only
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+
+    Route::post('counties', [CountyController::class, 'store']);
+    Route::put('counties/{county}', [CountyController::class, 'update']);
+    Route::patch('counties/{county}', [CountyController::class, 'update']);
+    Route::delete('counties/{county}', [CountyController::class, 'destroy']);
+
+    Route::post('constituencies', [ConstituencyController::class, 'store']);
+    Route::put('constituencies/{constituency}', [ConstituencyController::class, 'update']);
+    Route::patch('constituencies/{constituency}', [ConstituencyController::class, 'update']);
+    Route::delete('constituencies/{constituency}', [ConstituencyController::class, 'destroy']);
+});
 
 // properties
 Route::middleware(['auth:sanctum', 'property_manager'])

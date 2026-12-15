@@ -22,7 +22,6 @@ const Properties = () => {
                 setLoading(false);
             }
         };
-
         fetchProperties();
     }, [page]);
 

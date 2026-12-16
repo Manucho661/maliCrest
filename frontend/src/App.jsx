@@ -26,6 +26,7 @@ import PropertyManagerLayout from "./pages/propertyManager/PropertyManagerLayout
 // common
 import Properties from "./pages/common/properties/Properties";
 import CreateProperty from "./pages/common/properties/createProperty";
+import Units from "./pages/common/units/Units";
 
 // Route protection
 import ProtectedRoute from "./pages/routes/ProtectedRoute"
@@ -59,6 +60,7 @@ function App() {
                 <Route element={<PropertyManagerLayout />}>
                     <Route path="/property-manager" element={<PropertyManagerDashboard />} />
                     <Route path="/property-manager/properties" element={<Properties />} />
+                    <Route path="/property-manager/units" element={<Units />} />
                     <Route path="/properties/create" element={<CreateProperty />} />
                 </Route>
             </Route>

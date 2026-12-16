@@ -4,7 +4,7 @@ import { NavLink, useLocation } from "react-router-dom";
 const links = [
     { to: "/", label: "Dashboard", end: true },
     { to: "/property-manager/properties", label: "Properties" },
-    { to: "/units", label: "units" },
+    { to: "/property-manager/units", label: "units" },
     { to: "/tenants", label: "tenants" },
     { to: "/reports", label: "Reports" },
     { to: "/settings", label: "Settings" },

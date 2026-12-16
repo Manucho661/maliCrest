@@ -56,7 +56,12 @@ class CountyController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $county = County::with('constituencies')
+        ->findorFail($id);
+        return response()->json([
+            'message' => 'County retrieved successfully.',
+            'data' => $county
+        ], 200);
     }
 
     /**

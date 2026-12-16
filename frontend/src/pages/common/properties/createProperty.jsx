@@ -3,10 +3,6 @@ import { useNavigate } from "react-router-dom";
 import "../../../assets/css/common/CreateProperty.css";
 import api from "../../../lib/api";
 
-const constituencies = {
-  Nairobi: ["Westlands", "Kasarani"],
-  Bungoma: ["Kimilili", "Webuye East"],
-};
 
 const emptyForm = {
   name: "",
@@ -26,7 +22,10 @@ export default function CreateProperty() {
   const [counties, setCounties] = useState([]);
   const [loadingCounties, setLoadingCounties] = useState(true);
   const [countiesError, setCountiesError] = useState(null);
-
+  const [selectedCountyId, setSelectedCountyId] = useState(null);
+  const [constituencies, setConstituencies] = useState([]);
+  const [loadingConstituencies, setLoadingConstituencies] = useState(false);
+  const [constituenciesError, setConstituenciesError] = useState("");
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
@@ -49,8 +48,6 @@ export default function CreateProperty() {
     const fetchCounties = async () => {
       try {
         // Fetch counties from your API and update the `constituencies` object
-        // Example: const response = await api.get('/counties');
-        // Update the `constituencies` object based on the response
         const response = await api.get("/counties");
         const countiesData = response.data.data;
         setCounties(countiesData);
@@ -64,6 +61,46 @@ export default function CreateProperty() {
     fetchCounties();
 
   }, []);
+
+  // get county constituencies
+  const getCountyConstituencies = async (e) => {
+    const selectedId = e.target.value;
+
+    setSelectedCountyId(selectedId);
+
+    // Clear previous constituencies and selection
+    setConstituencies([]);
+    setForm((prev) => ({
+      ...prev,
+      constituency: "",
+    }));
+
+    setConstituenciesError("");
+
+    // Don't make an API request if no county is selected
+    if (!selectedId) return;
+
+    setLoadingConstituencies(true);
+
+    try {
+      const response = await api.get(`/counties/${selectedId}`);
+
+      const countyData = response.data.data;
+
+      setConstituencies(countyData.constituencies || []);
+
+    } catch (error) {
+      console.error("Failed to fetch county constituencies:", error);
+
+      setConstituenciesError(
+        error.response?.data?.message ||
+        "Failed to load constituencies. Please try again."
+      );
+
+    } finally {
+      setLoadingConstituencies(false);
+    }
+  };
 
   return (
     <div className="cp-page">
@@ -166,8 +203,9 @@ export default function CreateProperty() {
                 className="form-select"
                 id="county"
                 name="county"
-                value={form.county}
+                value={selectedCountyId}
                 required
+                onChange={getCountyConstituencies}
                 disabled={loadingCounties || !counties || counties.length <= 1}
               >
                 {loadingCounties ? (
@@ -176,7 +214,7 @@ export default function CreateProperty() {
                   <>
                     <option value="">Select county</option>
                     {counties.map((county) => (
-                      <option key={county.id} value={county.county_name}>
+                      <option key={county.id} value={county.id}>
                         {county.county_name}
                       </option>
                     ))}
@@ -187,25 +225,54 @@ export default function CreateProperty() {
               </select>
             </div>
             <div className="col-12 col-md-6">
-              <label htmlFor="constituency" className="form-label">Constituency</label>
+              <label htmlFor="constituency" className="form-label">
+                Constituency
+              </label>
+
               <select
                 className="form-select"
                 id="constituency"
                 name="constituency"
                 value={form.constituency}
                 onChange={handleChange}
-                disabled={!form.county}
+                disabled={!selectedCountyId || loadingConstituencies || !!constituenciesError}
                 required
               >
                 <option value="">
-                  {form.county ? "Select constituency" : "Select a county first"}
+                  {!selectedCountyId
+                    ? "Select a county first"
+                    : loadingConstituencies
+                      ? "Loading constituencies..."
+                      : constituenciesError
+                        ? "Failed to load constituencies"
+                        : constituencies.length === 0
+                          ? "No constituencies found"
+                          : "Select constituency"}
                 </option>
-                {(constituencies[form.county] || []).map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+
+                {constituencies.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.constituency_name}
                   </option>
                 ))}
               </select>
+
+              {constituenciesError && (
+                <div className="text-danger small mt-1">
+                  {constituenciesError}
+                  <button
+                    type="button"
+                    className="btn btn-link btn-sm p-0 ms-1"
+                    onClick={() => {
+                      getCountyConstituencies({
+                        target: { value: selectedCountyId },
+                      });
+                    }}
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
             </div>
             <div className="col-12">
               <label htmlFor="address" className="form-label">Street / physical address</label>

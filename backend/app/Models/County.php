@@ -10,4 +10,9 @@ class County extends Model
         'county_name',
         'county_code'
     ];
+
+    public function constituencies()
+    {
+        return $this->hasMany(Constituency::class);
+    }
 }

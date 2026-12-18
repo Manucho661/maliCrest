@@ -92,7 +92,6 @@ const Register = () => {
     } catch (err) {
       if (!err.response) {
         toast.error("Unable to connect. Check your connection and try again.");
-
       } else if (err.response.status === 422) {
         toast.error(err.response.data.message || "Please check the information you entered.");
         setSubmitError(err.response.data.message || "Please check the information you entered.");

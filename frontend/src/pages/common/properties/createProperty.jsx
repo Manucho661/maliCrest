@@ -2,32 +2,35 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../../assets/css/common/CreateProperty.css";
 import api from "../../../lib/api";
+import toast from "react-hot-toast";
 
-
-const emptyForm = {
-  name: "",
-  type: "",
-  status: "active",
-  units: "",
-  floors: "",
-  county: "",
-  constituency: "",
-  address: "",
-  description: "",
-};
 
 export default function CreateProperty() {
   const navigate = useNavigate();
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState({
+    property_name: "",
+    type: "",
+    status: "active",
+    total_units: "",
+    total_floors: "",
+    county: "",
+    constituency_id: "",
+    address: "",
+    description: "",
+  });
   const [counties, setCounties] = useState([]);
   const [loadingCounties, setLoadingCounties] = useState(true);
   const [countiesError, setCountiesError] = useState(null);
-  const [selectedCountyId, setSelectedCountyId] = useState(null);
+  const [selectedCountyId, setSelectedCountyId] = useState("");
   const [constituencies, setConstituencies] = useState([]);
   const [loadingConstituencies, setLoadingConstituencies] = useState(false);
   const [constituenciesError, setConstituenciesError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleChange = (e) => {
+
     const { name, value } = e.target;
+    console.log(value);
     setForm({ ...form, [name]: value });
   };
 
@@ -36,11 +39,34 @@ export default function CreateProperty() {
     setForm({ ...form, county: e.target.value, constituency: "" });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: send `form` to your API
-    console.log(form);
-    setForm(emptyForm);
+
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await api.post("/properties", form);
+
+      toast.success(
+        response.data?.message || "Property created successfully!"
+      );
+
+      navigate("/property-manager/properties");
+
+    } catch (error) {
+      console.error("Property creation failed:", error);
+
+      const message =
+        error.response?.data?.message ||
+        "Failed to create property. Please try again.";
+
+      toast.error(message);
+
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // useeffects
@@ -119,9 +145,9 @@ export default function CreateProperty() {
               <input
                 type="text"
                 className="form-control"
-                id="name"
-                name="name"
-                value={form.name}
+                id="property_name"
+                name="property_name"
+                value={form.property_name}
                 onChange={handleChange}
                 required
               />
@@ -169,10 +195,10 @@ export default function CreateProperty() {
               <input
                 type="number"
                 className="form-control"
-                id="units"
-                name="units"
+                id="total_units"
+                name="total_units"
                 min="1"
-                value={form.units}
+                value={form.total_units}
                 onChange={handleChange}
                 required
               />
@@ -182,8 +208,8 @@ export default function CreateProperty() {
               <input
                 type="number"
                 className="form-control"
-                id="floors"
-                name="floors"
+                id="total_floors"
+                name="total_floors"
                 min="1"
                 value={form.floors}
                 onChange={handleChange}
@@ -231,9 +257,9 @@ export default function CreateProperty() {
 
               <select
                 className="form-select"
-                id="constituency"
-                name="constituency"
-                value={form.constituency}
+                id="constituency_id"
+                name="constituency_id"
+                value={form.constituency_id}
                 onChange={handleChange}
                 disabled={!selectedCountyId || loadingConstituencies || !!constituenciesError}
                 required
@@ -302,13 +328,32 @@ export default function CreateProperty() {
             </div>
           </div>
         </section>
-
         <div className="cp-actions">
-          <button type="button" className="btn btn-light" onClick={() => navigate(-1)}>
+          <button
+            type="button"
+            className="btn btn-light"
+            onClick={() => navigate(-1)}
+            disabled={isSubmitting}
+          >
             Cancel
           </button>
-          <button type="submit" className="btn btn-primary">
-            Create property
+
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <>
+                <span
+                  className="spinner-border spinner-border-sm me-2"
+                  aria-hidden="true"
+                ></span>
+                Creating property...
+              </>
+            ) : (
+              "Create property"
+            )}
           </button>
         </div>
       </form>

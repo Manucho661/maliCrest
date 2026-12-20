@@ -12,7 +12,35 @@ class PropertyController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index() {}
+    public function index()
+    {
+        $user = auth()->user();
+
+        if ($user->roles()->where('name', 'admin')->exists()) {
+
+            $query = Property::query();
+        } elseif ($user->roles()->where('name', 'property_manager')->exists()) {
+
+            $propertyManager = $user->propertyManager;
+
+            $query = Property::where(
+                'property_manager_id',
+                $propertyManager->id
+            );
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized access.',
+            ], 403);
+        }
+
+        $properties = $query->latest()->paginate(10);
+
+        return response()->json([
+            'success' => true,
+            'data' => $properties,
+        ]);
+    }
 
     /**
      * Show the form for creating a new resource.

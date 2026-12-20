@@ -1,28 +1,4 @@
 /* Scoped to the PropertyManagers page. Uses your :root palette variables. */
-
-.pm-page .stat-card {
-  --stat-color: var(--bs-primary);
-  background: #fff;
-  border: 0;
-  border-left: 4px solid var(--stat-color);
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 3px rgba(var(--bs-dark-rgb), 0.08);
-}
-.pm-page .stat-success { --stat-color: var(--bs-success); }
-.pm-page .stat-warning { --stat-color: var(--bs-warning); }
-.pm-page .stat-info    { --stat-color: var(--bs-info); }
-
-.pm-page .stat-label {
-  font-size: 0.8125rem;
-  color: var(--bs-secondary);
-}
-.pm-page .stat-value {
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--bs-dark);
-}
-
 .pm-page .pm-card {
   background: #fff;
   border: 1px solid #e5e9f0;

@@ -23,3 +23,27 @@
   --bs-btn-hover-border-color: #0b3a5a;
   --bs-btn-active-bg: #0b3a5a;
 }
+
+/* stats */
+.stat-card {
+  --stat-color: var(--bs-primary);
+  background: #fff;
+  border: 0;
+  border-left: 4px solid var(--stat-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(var(--bs-dark-rgb), 0.08);
+}
+.stat-success { --stat-color: var(--bs-success); }
+.stat-warning { --stat-color: var(--bs-warning); }
+.stat-info    { --stat-color: var(--bs-info); }
+
+.stat-label {
+  font-size: 0.8125rem;
+  color: var(--bs-secondary);
+}
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--bs-dark);
+}

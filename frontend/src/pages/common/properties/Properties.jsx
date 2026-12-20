@@ -1,33 +1,79 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import Loading from "../../../components/common/Loading";
+import ErrorMessage from "../../../components/common/ErrorMessage";
+import EmptyState from "../../../components/common/EmptyState";
+import api from "../../../lib/api";
 
 const Properties = () => {
+
+    const navigate = useNavigate();
     // states
     const [properties, setProperties] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadingError, setLoadingError] = useState(false);
     const [meta, setMeta] = useState({ current_page: 1, last_page: 1, from: 0, to: 0, total: 0 });
     const [page, setPage] = useState(1);
 
-    useEffect(() => {
-        const fetchProperties = async () => {
-            try {
-                const response = await api.get('/properties', { params: { page } });
-                const { data, ...pagination } = response.data.data;
+    const fetchProperties = async () => {
+        setLoading(true);
+        setLoadingError(false);
 
-                setProperties(data);
-                setMeta(pagination);
-            } catch (error) {
-                console.error('Failed to fetch managers:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
+        try {
+            const response = await api.get('/properties', {
+                params: { page }
+            });
+
+            const { data, ...pagination } = response.data.data;
+
+            setProperties(data);
+            setMeta(pagination);
+
+        } catch (error) {
+            console.error('Failed to fetch properties:', error);
+            setLoadingError(true);
+
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const addProperty = async () => {
+        navigate('/properties/create');
+    }
+
+    useEffect(() => {
         fetchProperties();
     }, [page]);
 
-    if (loading) {
-        return <p>Loading properties...</p>;
+    if (loading) return <Loading message="Loading properties..." />;
+
+    if (loadingError) {
+        return (
+            <ErrorMessage
+                message="Failed to load properties"
+                onRetry={fetchProperties}
+            />
+        );
     }
+
+    if (properties.length === 0) {
+        return (
+            <EmptyState
+                title="No properties yet"
+                message="Add your first property to get started."
+                actionLabel="Add a property"
+                onAction={() => addProperty()}
+            />
+        );
+    }
+
+    const stats = [
+        { label: "Total managers", tone: "primary", value: 5 },
+        { label: "Active", tone: "success", value: 9 },
+        { label: "Inactive / suspended", tone: "warning", value: 8 },
+        { label: "Properties managed", tone: "info", value: 0 },
+    ];
 
     return (
         <>
@@ -44,40 +90,15 @@ const Properties = () => {
                 </div>
 
                 {/* stats */}
-                <div className="row mb-4">
-                    <div className="col-md-3 mb-3 mb-md-0">
-                        <div className="card shadow-sm">
-                            <div className="card-body">
-                                <h5 className="card-title">Total Properties</h5>
-                                <p className="card-text display-6">{meta.total}</p>
+                <div className="row g-3 mb-4">
+                    {stats.map((s) => (
+                        <div className="col-6 col-lg-3" key={s.label}>
+                            <div className={`stat-card stat-${s.tone} h-100 p-3`}>
+                                <div className="stat-label">{s.label}</div>
+                                <div className="stat-value">{s.value}</div>
                             </div>
                         </div>
-                    </div>
-                    <div className="col-md-3 mb-3 mb-md-0">
-                        <div className="card shadow-sm">
-                            <div className="card-body">
-                                <h5 className="card-title">Active Properties</h5>
-                                <p className="card-text display-6">{meta.total}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="col-md-3 mb-3 mb-md-0">
-                        <div className="card shadow-sm">
-                            <div className="card-body">
-                                <h5 className="card-title">Inactive Properties</h5>
-                                <p className="card-text display-6">{meta.total}</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="col-md-3 mb-3 mb-md-0">
-                        <div className="card shadow-sm">
-                            <div className="card-body">
-                                <h5 className="card-title">Pending Properties</h5>
-                                <p className="card-text display-6">{meta.total}</p>
-                            </div>
-                        </div>
-                    </div>
-
+                    ))}
                 </div>
 
                 {/* filters */}
@@ -118,11 +139,11 @@ const Properties = () => {
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody> 
+                        <tbody>
                             <tr>
 
                             </tr>
-                            </tbody>
+                        </tbody>
                     </table>
                 </div>
 

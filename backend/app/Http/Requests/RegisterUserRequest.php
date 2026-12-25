@@ -66,6 +66,7 @@ class RegisterUserRequest extends FormRequest
                 Rule::exists('roles', 'name')
                     ->whereIn('name', [
                         'property_manager',
+                        // 'admin',
                         'tenant',
                         'service_provider',
                     ]),

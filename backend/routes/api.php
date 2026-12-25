@@ -6,6 +6,7 @@ use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\Locations\CountyController;
 use App\Http\Controllers\Locations\ConstituencyController;
 use App\Http\Controllers\Unit\UnitTypeController;
+use App\Http\Controllers\Unit\UnitController;
 use App\Http\Controllers\AuthenticationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -118,5 +119,5 @@ Route::middleware(['auth:sanctum', 'admin_property_manager'])->group(function ()
 
 // units
 Route::middleware(['auth:sanctum', 'property_manager'])->group(function () {
-    Route::post('units', [UnitTypeController::class, 'store']);
+    Route::post('units', [UnitController::class, 'store']);
 });

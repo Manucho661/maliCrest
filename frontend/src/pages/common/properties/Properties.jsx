@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Button, Dropdown, Form, Modal } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import Loading from "../../../components/common/Loading";
 import ErrorMessage from "../../../components/common/ErrorMessage";
@@ -41,6 +42,25 @@ const Properties = () => {
     const addProperty = async () => {
         navigate('/properties/create');
     }
+
+    // Dropdown navigation
+    const handleDropDownNav = (action, manager) => {
+        switch (action) {
+            case "view":
+                navigate(`/users/property-managers/${manager.id}`);
+                break;
+            case "add-unit":
+                navigate(`/property-manager/add-unit`);
+                break;
+            case "status":
+                if (manager.status === "active") openSuspend(manager);
+                else toggleStatus(manager.id);
+                break;
+            case "delete":
+                remove(manager);
+                break;
+        }
+    };
 
     useEffect(() => {
         fetchProperties();
@@ -164,13 +184,29 @@ const Properties = () => {
                                             year: "numeric",
                                         })}
                                     </td>
-                                    <td className="text-end text-nowrap">
-                                        {/* TODO: link View and Edit to their pages */}
-                                        <button type="button" className="action-link">View</button>
+                                    <td className="text-end">
+                                        <Dropdown align="end">
+                                            <Dropdown.Toggle
+                                                as="button"
+                                                bsPrefix="dots-toggle"
+                                                aria-label={`Actions for ${p.name}`}
+                                            >
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                                    <circle cx="12" cy="5" r="2" />
+                                                    <circle cx="12" cy="12" r="2" />
+                                                    <circle cx="12" cy="19" r="2" />
+                                                </svg>
+                                            </Dropdown.Toggle>
 
-                                        {/* <button type="button" className="action-link danger" onClick={() => remove(m)}>
-                                            Delete
-                                        </button> */}
+                                            <Dropdown.Menu popperConfig={{ strategy: "fixed" }}>
+                                                {/* TODO: link View and Edit to their pages */}
+                                                <Dropdown.Item as="button">View</Dropdown.Item>
+                                                <Dropdown.Item as="button" onClick={() => handleDropDownNav("add-unit", p)}>
+                                                    Add unit
+                                                </Dropdown.Item>
+                                                <Dropdown.Item as="button">Edit</Dropdown.Item>
+                                            </Dropdown.Menu>
+                                        </Dropdown>
                                     </td>
                                 </tr>
                             ))}

@@ -7,6 +7,7 @@
   height: var(--header-h);
   padding-top: 0;
   padding-bottom: 0;
+  background-color: white;
 }
 
 /* Small screens: scrollable top nav under the header */

@@ -35,41 +35,24 @@ class PropertyTest extends TestCase
 
     public function test_a_property_manager_can_create_a_property(): void
     {
-        $user = $this->createUserWithRole('property_manager');
+        $manager = $this->createPropertyManager();
+        $constituency = $this->createConstituency();
 
-        $propertyManager = PropertyManager::create([
-            'user_id' => $user->id
-        ]);
-
-        $token = $user->createToken('property-manager-token')->plainTextToken;
-
-        $county = County::create([
-            'county_name' => 'Mandera',
-            'county_code' => '038',
-        ]);
-
-        $constituency = Constituency::create([
-            'constituency_name' => 'Sirisia',
-            'county_id' => $county->id,
-        ]);
-
-        $response = $this->withToken($token)
+        $response = $this->withToken($manager['token'])
             ->postJson('/api/properties', [
                 'property_name' => 'WhiteHouse Apartment',
-                // 'property_manager_id' => $propertyManager->id,
                 'constituency_id' => $constituency->id,
-                'total_units' => '10',
-                'total_floors' => '11'
+                'total_units' => 10,
+                'total_floors' => 11,
             ]);
 
         $response->assertCreated();
 
         $this->assertDatabaseHas('properties', [
             'property_name' => 'WhiteHouse Apartment',
-            // 'property_manager_id' => $propertyManager->id,
             'constituency_id' => $constituency->id,
-            'total_units' => '10',
-            'total_floors' => '11'
+            'total_units' => 10,
+            'total_floors' => 11,
         ]);
     }
 

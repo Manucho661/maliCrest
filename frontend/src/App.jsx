@@ -52,13 +52,14 @@ function App() {
                 <Route element={<AdminLayout />}>
                     <Route path="/admin" element={<Dashboard />} />
                     <Route path="/users/property-managers" element={<PropertyManagers />} />
+                    <Route path="/admin/properties" element={<Properties />} />
                 </Route>
             </Route>
 
             {/* Property Manager Routes */}
             <Route element={<ProtectedRoute allowedRoles={["property_manager"]} />}>
                 <Route element={<PropertyManagerLayout />}>
-                    <Route path="/property-manager" element={<PropertyManagerDashboard />} />
+                    <Route path="/property-manager/dashboard" element={<PropertyManagerDashboard />} />
                     <Route path="/property-manager/properties" element={<Properties />} />
                     <Route path="/property-manager/units" element={<Units />} />
                     <Route path="/properties/create" element={<CreateProperty />} />

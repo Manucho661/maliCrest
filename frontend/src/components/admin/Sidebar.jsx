@@ -12,6 +12,15 @@ const links = [
       { to: "/users/tenants", label: "Tenants" },
     ],
   },
+  {
+    to: "/locations",
+    label: "Locations",
+    children: [
+      { to: "/counties", label: "Counties" },
+      { to: "/constituencies", label: "Constituencies" },
+    ],
+  },
+  { to: "/admin/properties", label: "Properties" },
   { to: "/reports", label: "Reports" },
   { to: "/settings", label: "Settings" },
 ];

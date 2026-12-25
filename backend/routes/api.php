@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\Locations\CountyController;
 use App\Http\Controllers\Locations\ConstituencyController;
+use App\Http\Controllers\Unit\UnitTypeController;
 use App\Http\Controllers\AuthenticationController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -56,7 +57,6 @@ Route::middleware(['auth:sanctum', 'account.active'])
 Route::middleware(['auth:sanctum', 'admin_property_manager'])->group(function () {
     Route::get('counties', [CountyController::class, 'index']);
     Route::get('counties/{county}', [CountyController::class, 'show']);
-
     Route::get('constituencies', [ConstituencyController::class, 'index']);
     Route::get('constituencies/{constituency}', [ConstituencyController::class, 'show']);
 });
@@ -77,7 +77,7 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
 });
 
 // properties
-Route::middleware(['auth:sanctum', 'property_manager'])
+Route::middleware(['auth:sanctum', 'admin_property_manager'])
     ->group(function () {
         Route::apiResource('properties', PropertyController::class);
     });
@@ -106,3 +106,17 @@ Route::middleware(['auth:sanctum'])
             'index',
         ]);
     });
+
+// units types
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+    Route::post('unit-types', [UnitTypeController::class, 'store']);
+});
+
+Route::middleware(['auth:sanctum', 'admin_property_manager'])->group(function () {
+    Route::get('unit-types', [UnitTypeController::class, 'index']);
+});
+
+// units
+Route::middleware(['auth:sanctum', 'property_manager'])->group(function () {
+    Route::post('units', [UnitTypeController::class, 'store']);
+});

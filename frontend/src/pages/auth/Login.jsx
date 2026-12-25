@@ -19,7 +19,7 @@ export default function Login() {
   });
   const [loading, setLoading] = useState(false);
   const [loginError, setLoginError] = useState(null);
-
+  const [showSignupOptions, setShowSignupOptions] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -29,6 +29,9 @@ export default function Login() {
     }));
   };
 
+  const handleNavigateToRegister = (role) => {
+    navigate(`/register?role=${role}`);
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -50,29 +53,18 @@ export default function Login() {
       } else if (role === "tenant") {
         navigate("/tenant");
       } else if (role === "property_manager") {
-        navigate("/property-manager");
+        navigate("/property-manager/dashboard");
       } else {
         // navigate("/");
       }
 
     } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        "Login failed. Please try again.";
 
-      if (!error.response) {
-        toast.error("Unable to connect. Check your connection and try again.");
-      } else if (error.response.status === 401) {
-        toast.error("Invalid email or password.");
-        setLoginError("Invalid email or password.");
-      } else if (error.response.status === 422) {
-        toast.error("Please check the information you entered.");
-        setLoginError("Please check the information you entered.");
-      } else if (error.response.status >= 500) {
-        toast.error("Something went wrong on our server.");
-        setLoginError("Something went wrong on our server.");
-      } else {
-        toast.error("Login failed. Please try again.");
-        setLoginError("Login failed. Please try again.");
-      }
-
+      toast.error(message);
+      setLoginError(message);
     } finally {
       setLoading(false);
     }
@@ -200,10 +192,42 @@ export default function Login() {
         />
       </div>
 
-      <p className="text-center small mt-4 mb-0">
+      <div className="text-center small mt-4 mb-0">
         Don't have an account?{" "}
-        <Link to="/register" className="link-primary fw-semibold">Sign up</Link>
-      </p>
+        <div className="d-inline-block position-relative">
+          <button
+            type="button"
+            className="btn btn-link link-primary fw-semibold p-0"
+            onClick={() => setShowSignupOptions(!showSignupOptions)}
+            aria-expanded={showSignupOptions}
+          >
+            Sign up
+          </button>
+
+          {showSignupOptions && (
+            <div
+              className="position-absolute bg-white border rounded shadow-sm py-2 mt-1"
+              style={{ top: "100%", right: 0, minWidth: "180px", zIndex: 1000 }}
+            >
+              <Link
+                
+                className="dropdown-item"
+                onClick={() => handleNavigateToRegister("property_manager")}
+              >
+                Property Manager
+              </Link>
+
+              <Link
+              
+                className="dropdown-item"
+                onClick={() => handleNavigateToRegister("tenant")}
+              >
+                Tenant
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
 
   );

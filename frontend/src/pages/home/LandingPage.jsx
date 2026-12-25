@@ -81,7 +81,7 @@ const LandingPage = () => {
       if (role ==="property_manager" ) {
         role = "property-manager";
       }
-      navigate(`/${role}`);
+      navigate(`/${role}/dashboard`);
     
   };
 

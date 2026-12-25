@@ -140,13 +140,80 @@ const Properties = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
+                            {properties.map((p) => (
+                                <tr key={p.id}>
+                                    <td>
+                                        <div className="d-flex align-items-center gap-2">
+                                            {/* <span className="avatar" aria-hidden="true">
+                                                {m.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                                            </span> */}
+                                            <div>
+                                                <div className="fw-semibold">{p.property_name}</div>
 
-                            </tr>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span className={`status-badge status-active`}>Active</span>
+                                    </td>
+
+                                    <td className="d-none d-lg-table-cell text-nowrap">
+                                        {new Date(p.updated_at).toLocaleDateString("en-KE", {
+                                            day: "numeric",
+                                            month: "short",
+                                            year: "numeric",
+                                        })}
+                                    </td>
+                                    <td className="text-end text-nowrap">
+                                        {/* TODO: link View and Edit to their pages */}
+                                        <button type="button" className="action-link">View</button>
+
+                                        {/* <button type="button" className="action-link danger" onClick={() => remove(m)}>
+                                            Delete
+                                        </button> */}
+                                    </td>
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
                 </div>
-
+                {/* Pagination */}
+                <div className="pm-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span className="text-secondary small">
+                        {meta.total === 0
+                            ? "0 results"
+                            : `Showing ${meta.from}–${meta.to} of ${meta.total}`}
+                    </span>
+                    <ul className="pagination pagination-sm mb-0">
+                        <li className={`page-item ${meta.current_page === 1 ? "disabled" : ""}`}>
+                            <button
+                                type="button"
+                                className="page-link"
+                                disabled={meta.current_page === 1}
+                                onClick={() => setPage(meta.current_page - 1)}
+                            >
+                                Previous
+                            </button>
+                        </li>
+                        {Array.from({ length: meta.last_page }, (_, i) => i + 1).map((n) => (
+                            <li className={`page-item ${n === meta.current_page ? "active" : ""}`} key={n}>
+                                <button type="button" className="page-link" onClick={() => setPage(n)}>
+                                    {n}
+                                </button>
+                            </li>
+                        ))}
+                        <li className={`page-item ${meta.current_page === meta.last_page ? "disabled" : ""}`}>
+                            <button
+                                type="button"
+                                className="page-link"
+                                disabled={meta.current_page === meta.last_page}
+                                onClick={() => setPage(meta.current_page + 1)}
+                            >
+                                Next
+                            </button>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </>
     )

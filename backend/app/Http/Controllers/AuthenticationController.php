@@ -86,6 +86,14 @@ class AuthenticationController extends Controller
             ], 401);
         }
 
+        // Check whether the user's account is suspended
+        if ($user->status === 'suspended') {
+            return response()->json([
+                'message' => 'Your account has been suspended. Please contact the administrator.',
+                'suspension_reason' => $user->suspension_reason,
+            ], 403);
+        }
+
         // Check whether the user's account is active
         if ($user->status !== 'active') {
             return response()->json([

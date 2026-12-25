@@ -32,16 +32,6 @@ class PropertyTest extends TestCase
         $this->seed(RoleSeeder::class);
     }
 
-    private function createUserWithRole(string $role): User
-    {
-        $user = User::factory()->create();
-
-        $role = Role::where('name', $role)->firstOrFail();
-
-        $user->roles()->attach($role->id);
-
-        return $user;
-    }
 
     public function test_a_property_manager_can_create_a_property(): void
     {

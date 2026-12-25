@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             CountySeeder::class,
             ConstituencySeeder::class,
             PropertySeeder::class,
+            UnitTypeSeeder::class
         ]);
     }
 }

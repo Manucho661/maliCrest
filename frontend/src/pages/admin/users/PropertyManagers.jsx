@@ -3,6 +3,11 @@ import "../../../assets/css/admin/PropertyManagers.css";
 import { Modal, Button, Form } from 'react-bootstrap';
 import toast from "react-hot-toast";
 import api from "../../../lib/api";
+import { Link, useNavigate } from "react-router-dom";
+
+import Loading from "../../../components/common/Loading";
+import ErrorMessage from "../../../components/common/ErrorMessage";
+import EmptyState from "../../../components/common/EmptyState";
 
 export default function PropertyManagers() {
   const [managers, setManagers] = useState([]);
@@ -35,7 +40,7 @@ export default function PropertyManagers() {
       console.log("Suspending manager:", suspendTarget, "Reason:", reason, "Note:", note);
       const response = await api.patch(`/admin/users/${suspendTarget}/status`, {
         status: 'suspended',
-        reason,
+        suspension_reason: reason,
         note
       });
       toast.success("Property manager suspended successfully.");
@@ -121,9 +126,7 @@ export default function PropertyManagers() {
     fetchManagers();
   }, [page]);
 
-  if (loading) {
-    return <p>Loading properties...</p>;
-  }
+  if (loading) return <Loading message="Loading properties..." />;
 
   const stats = [
     { label: "Total managers", tone: "primary", value: managers.length },
@@ -325,18 +328,7 @@ export default function PropertyManagers() {
                 ))}
               </Form.Select>
             </Form.Group>
-            <Form.Group controlId="suspendNote">
-              <Form.Label>
-                Note <span className="text-secondary">(optional)</span>
-              </Form.Label>
-              <Form.Control
-                as="textarea"
-                rows={3}
-                maxLength={300}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </Form.Group>
+
           </Modal.Body>
           <Modal.Footer>
             <Button variant="light" onClick={() => setShowSuspend(false)}>

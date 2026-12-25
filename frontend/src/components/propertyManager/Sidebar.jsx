@@ -2,10 +2,10 @@ import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 
 const links = [
-    { to: "/", label: "Dashboard", end: true },
+    { to: "/property-manager/dashboard", label: "Dashboard", end: true },
     { to: "/property-manager/properties", label: "Properties" },
-    { to: "/property-manager/units", label: "units" },
-    { to: "/tenants", label: "tenants" },
+    { to: "/property-manager/units", label: "Units" },
+    { to: "/tenants", label: "Tenants" },
     { to: "/reports", label: "Reports" },
     { to: "/settings", label: "Settings" },
 ];

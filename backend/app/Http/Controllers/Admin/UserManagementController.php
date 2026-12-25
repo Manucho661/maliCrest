@@ -12,6 +12,7 @@ class UserManagementController extends Controller
     {
         $validated = $request->validate([
             'status' => 'required|in:active,inactive,suspended',
+            'suspension_reason' => 'required_if:status,suspended|nullable|string|max:1000',
         ]);
 
         // Prevent admins from changing their own account status.
@@ -22,6 +23,11 @@ class UserManagementController extends Controller
         }
 
         $user->status = $validated['status'];
+
+        $user->suspension_reason = $validated['status'] === 'suspended'
+            ? $validated['suspension_reason']
+            : null;
+
         $user->save();
 
         // Revoke existing Sanctum tokens for inactive/suspended users.

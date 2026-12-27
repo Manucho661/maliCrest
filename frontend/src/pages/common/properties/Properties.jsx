@@ -44,20 +44,18 @@ const Properties = () => {
     }
 
     // Dropdown navigation
-    const handleDropDownNav = (action, manager) => {
+    const handleDropDownNav = (action, property) => {
         switch (action) {
             case "view":
-                navigate(`/users/property-managers/${manager.id}`);
+                navigate(`/users/property-managers/${property.id}`);
                 break;
             case "add-unit":
-                navigate(`/property-manager/add-unit`);
-                break;
-            case "status":
-                if (manager.status === "active") openSuspend(manager);
-                else toggleStatus(manager.id);
+                navigate(
+                    `/property-manager/properties/${property.id}/add-unit?propertyName=${encodeURIComponent(property.property_name)}`
+                );
                 break;
             case "delete":
-                remove(manager);
+                remove(property);
                 break;
         }
     };

@@ -138,7 +138,7 @@ export default function CreateProperty() {
       <form className="cp-card" onSubmit={handleSubmit}>
         {/* Basic details */}
         <section className="cp-section">
-          <h2 className="cp-section-title">Basic details</h2>
+          <h2 className="f-section-title">Basic details</h2>
           <div className="row g-3">
             <div className="col-12 col-md-6">
               <label htmlFor="name" className="form-label">Property name</label>
@@ -188,7 +188,7 @@ export default function CreateProperty() {
 
         {/* Building */}
         <section className="cp-section">
-          <h2 className="cp-section-title">Building</h2>
+          <h2 className="f-section-title">Building</h2>
           <div className="row g-3">
             <div className="col-6 col-md-3">
               <label htmlFor="units" className="form-label">Number of units</label>
@@ -221,7 +221,7 @@ export default function CreateProperty() {
 
         {/* Location */}
         <section className="cp-section">
-          <h2 className="cp-section-title">Location</h2>
+          <h2 className="f-section-title">Location</h2>
           <div className="row g-3">
             <div className="col-12 col-md-6">
               <label htmlFor="county" className="form-label">County</label>

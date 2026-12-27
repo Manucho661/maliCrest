@@ -5,8 +5,17 @@ const links = [
     { to: "/property-manager/dashboard", label: "Dashboard", end: true },
     { to: "/property-manager/properties", label: "Properties" },
     { to: "/property-manager/units", label: "Units" },
-    { to: "/tenants", label: "Tenants" },
-    { to: "/reports", label: "Reports" },
+    { to: "/property-manager/tenants", label: "Tenants" },
+    {
+        to: "/financials",
+        label: "Financials",
+        children: [
+            { to: "/counties", label: "Invoices" },
+            { to: "/counties", label: "Expenses" },
+            { to: "/counties", label: "Profit & Loss" },
+            { to: "/constituencies", label: "Balance sheet" },
+        ],
+    },
     { to: "/settings", label: "Settings" },
 ];
 

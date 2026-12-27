@@ -28,6 +28,7 @@ import Properties from "./pages/common/properties/Properties";
 import CreateProperty from "./pages/common/properties/createProperty";
 import Units from "./pages/common/units/Units";
 import AddUnit from "./pages/common/units/AddUnit";
+import Tenants from "./pages/common/tenants/Tenants";
 
 // Route protection
 import ProtectedRoute from "./pages/routes/ProtectedRoute"
@@ -63,8 +64,12 @@ function App() {
                     <Route path="/property-manager/dashboard" element={<PropertyManagerDashboard />} />
                     <Route path="/property-manager/properties" element={<Properties />} />
                     <Route path="/property-manager/units" element={<Units />} />
-                    <Route path="/property-manager/add-unit" element={<AddUnit />} />
+                    <Route
+                        path="/property-manager/properties/:propertyId/add-unit"
+                        element={<AddUnit />}
+                    />
                     <Route path="/properties/create" element={<CreateProperty />} />
+                    <Route path="/property-manager/tenants" element={<Tenants />} />
                 </Route>
             </Route>
 

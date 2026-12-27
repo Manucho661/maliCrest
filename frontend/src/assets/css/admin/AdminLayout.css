@@ -41,4 +41,5 @@
 /* Lets wide content (tables) scroll instead of stretching the layout */
 .content-col {
   min-width: 0;
+  background-color: rgba(0, 0, 0, 0.04);
 }

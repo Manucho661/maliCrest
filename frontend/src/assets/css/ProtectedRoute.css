@@ -1,0 +1,13 @@
+.protected-route {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 2rem 0;
+    background-image:
+        linear-gradient(100deg, rgba(var(--bs-dark-rgb), 0.92) 0%, rgba(15, 76, 117, 0.7) 55%, rgba(15, 76, 117, 0.35) 100%),
+        url("https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1920&q=80");
+    /* background: var(--bs-light); */
+    background-size: cover;
+    background-position: center;
+    background-color: var(--bs-dark);
+}

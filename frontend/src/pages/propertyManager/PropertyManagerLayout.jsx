@@ -14,7 +14,7 @@ export default function PropertyManagerLayout() {
         <Sidebar />
         {/* Footer lives in this column, so the sidebar never sits beside it */}
         <div className="content-col flex-grow-1 d-flex flex-column">
-          <main className="d-flex justify-content-center p-md-4">
+          <main className="content-col flex-grow-1 p-md-4">
             <Outlet />
           </main>
           <Footer />

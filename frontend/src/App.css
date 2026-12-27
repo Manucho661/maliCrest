@@ -103,6 +103,42 @@
   padding: 1.25rem 1.25rem 1.5rem;
   border-bottom: 1px solid #e5e9f0;
 }
-.mmomo{
-  padding: 20px;
+.f-section-title {
+  margin: 0 0 1rem;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--bs-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--bs-dark);
+}
+ .form-label {
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--bs-dark);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.2);
+}
+
+.f-page .form-select:disabled {
+  background-color: var(--bs-light);
+  cursor: not-allowed;
+}
+
+.f-page .cp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  background: #f8fafc;
+}
+
+@media (max-width: 575.98px) {
+  .cp-page .cp-actions .btn {
+    flex: 1;
+  }
 }
